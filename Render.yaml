@@ -1,0 +1,35 @@
+services:
+  # Frontend – static site built by Vite, served by Nginx
+  frontend:
+    type: web
+    env: static
+    buildCommand: cd frontend && npm ci && npm run build
+    staticPublishPath: frontend/dist
+    # Optional custom domain can be set in Render dashboard
+
+  # Backend – Express API
+  backend:
+    type: web
+    env: node
+    plan: free
+    buildCommand: cd backend && npm ci
+    startCommand: npm run dev
+    envVars:
+      PORT: "5000"
+      ML_SERVICE_URL: "http://ml-service:8000"
+    # Render will expose this service at https://<service>-<user>.onrender.com
+
+  # ML Service – FastAPI (Python)
+  ml-service:
+    type: web
+    env: python
+    plan: free
+    buildCommand: cd ml-service && pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port 8000
+    envVars:
+      PORT: "8000"
+    # Expose at https://ml-service-<user>.onrender.com
+
+# Connections between services (internal URLs)
+# In Backend code, refer to the ML service via the service name `ml-service` (Render provides DNS).
+# Frontend calls the backend at the URL provided by Render (e.g., https://backend-<user>.onrender.com).
